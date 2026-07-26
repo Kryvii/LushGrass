@@ -29,7 +29,7 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
     private static final int TUFT_OFFSET_SEED_Z = 31;
     private static final float TUFT_HEIGHT_SCALE = 0.4375F;
     private static final int MAX_TUFT_VARIANTS = 8192;
-    private static final BlockState SHORT_GRASS_STATE = Blocks.GRASS.defaultBlockState();
+    private static final BlockState SHORT_GRASS_STATE = Blocks.SHORT_GRASS.defaultBlockState();
 
     private final BakedModel tuftModel;
     private final List<BakedQuad> tuftTemplateQuads;

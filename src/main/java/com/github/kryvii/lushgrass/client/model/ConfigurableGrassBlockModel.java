@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings({"deprecation", "removal"})
 public class ConfigurableGrassBlockModel implements BakedModel, FabricBakedModel {
-    private static final boolean SODIUM_LOADED = FabricLoader.getInstance().isModLoaded("sodium");
+    private static final boolean LEGACY_SODIUM_LOADED = isLegacySodiumLoaded();
 
     private final BakedModel fullCoverageModel;
     private final BakedModel vanillaModel;
@@ -77,7 +77,7 @@ public class ConfigurableGrassBlockModel implements BakedModel, FabricBakedModel
 
     @Override
     public boolean isVanillaAdapter() {
-        return SODIUM_LOADED;
+        return LEGACY_SODIUM_LOADED;
     }
 
     @Override
@@ -98,5 +98,16 @@ public class ConfigurableGrassBlockModel implements BakedModel, FabricBakedModel
 
     protected static void emitModel(BakedModel model, @Nullable BlockState state, RenderContext context) {
         context.bakedModelConsumer().accept(model, state);
+    }
+
+    private static boolean isLegacySodiumLoaded() {
+        if (!FabricLoader.getInstance().isModLoaded("sodium")) {
+            return false;
+        }
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        return classLoader != null
+                && classLoader.getResource(
+                        "me/jellysquid/mods/sodium/client/render/chunk/compile/pipeline/BlockRenderer.class"
+                ) != null;
     }
 }

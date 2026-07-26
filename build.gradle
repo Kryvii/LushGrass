@@ -11,13 +11,13 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 loom {
     runs {
         client {
             client()
-            runDir 'run/fabric'
+            runDir 'run/fabric-1.21.1'
             ideConfigGenerated = true
         }
     }
@@ -69,7 +69,7 @@ tasks.withType(Jar).configureEach {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 17
+    options.release = 21
 }
 
 tasks.withType(org.gradle.api.tasks.bundling.AbstractArchiveTask).configureEach {

@@ -102,7 +102,7 @@ public abstract class SodiumBlockRendererMixin {
         lushGrass$applyTuftLight(light, quad);
         this.lushGrass$materialOverridden = lushGrass$setMaterial(
                 this.lushGrass$buffers,
-                Blocks.GRASS.defaultBlockState(),
+                Blocks.SHORT_GRASS.defaultBlockState(),
                 (byte) 0
         );
     }

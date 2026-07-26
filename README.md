@@ -4,31 +4,25 @@
 
 # Lush Grass
 
-Lush Grass is a lightweight, vanilla-style client visual mod for Minecraft
-1.20.1 on Fabric.
+Lush Grass is a lightweight client-side visual mod that makes grass blocks and
+grassy landscapes look more natural and lush while preserving the vanilla style.
 
 ![Lush Grass before and after comparison](docs/images/before-after_1.png)
 
 ## Features
 
-- Enhances vanilla grass blocks so grasslands look lusher while retaining the
-  vanilla style.
-- Provides a connected-texture appearance for grass blocks, creating more
-  natural visual transitions between adjacent grass blocks.
-- Provides complete snowy grass-block coverage for a cleaner appearance in
-  snowy environments.
-- Renders grass tufts on unobstructed grass blocks to add depth and variety to
-  grasslands.
+- Improves the appearance of vanilla grass blocks, making grasslands look lusher.
+- Renders grass tufts on unobstructed grass blocks to add depth to grasslands.
 - Provides client-side configuration with independent controls for grass-block
   coverage and grass-tuft rendering.
-- Integrates with Sodium and Iris so added grass tufts use vanilla short-grass
-  shader materials, including shader-pack vegetation movement where supported.
+- Supports popular rendering optimization and shader mods, giving grass tufts
+  the correct shader materials and vegetation movement.
 
 ## Requirements
 
-- Minecraft 1.20.1
+- Minecraft 1.21.1
 - Fabric Loader 0.15.11 or newer
-- Fabric API 0.92.2+1.20.1 or newer
+- Fabric API 0.102.1+1.21.1 or newer
 
 ## Configuration
 

@@ -15,11 +15,11 @@ import org.jetbrains.annotations.Nullable;
 
 public final class ClientModelEvents {
     private static final ResourceLocation FULL_GRASS_BLOCK_MODEL =
-            new ResourceLocation(LushGrass.MOD_ID, "block/grass_block_full");
+            ResourceLocation.fromNamespaceAndPath(LushGrass.MOD_ID, "block/grass_block_full");
     private static final ResourceLocation FULL_SNOWY_GRASS_BLOCK_MODEL =
-            new ResourceLocation(LushGrass.MOD_ID, "block/grass_block_snow_full");
+            ResourceLocation.fromNamespaceAndPath(LushGrass.MOD_ID, "block/grass_block_snow_full");
     private static final ResourceLocation GRASS_TUFT_MODEL =
-            new ResourceLocation(LushGrass.MOD_ID, "block/grass_tuft");
+            ResourceLocation.fromNamespaceAndPath(LushGrass.MOD_ID, "block/grass_tuft");
     private static final ModelResourceLocation GRASS_BLOCK_MODEL = BlockModelShaper.stateToModelLocation(
             Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, false)
     );
@@ -42,7 +42,7 @@ public final class ClientModelEvents {
             return null;
         }
 
-        ResourceLocation id = context.id();
+        ModelResourceLocation id = context.topLevelId();
         if (GRASS_BLOCK_MODEL.equals(id)) {
             BakedModel fullGrassModel = context.baker().bake(FULL_GRASS_BLOCK_MODEL, context.settings());
             BakedModel grassTuftModel = context.baker().bake(GRASS_TUFT_MODEL, context.settings());
