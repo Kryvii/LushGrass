@@ -2,18 +2,18 @@ package com.github.kryvii.lushgrass.client.model;
 
 import com.github.kryvii.lushgrass.config.ClientConfig;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
-import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -45,7 +45,7 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
             RandomSource random,
             Predicate<@Nullable Direction> cullTest
     ) {
-        this.activeModel().emitQuads(emitter, blockView, pos, state, random, cullTest);
+        fabricModel(this.activeModel()).emitQuads(emitter, blockView, pos, state, random, cullTest);
         if (!shouldRenderTuft(blockView, state, pos)) {
             return;
         }
@@ -54,7 +54,7 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
         Vec3 offset = SHORT_GRASS_STATE.getOffset(
                 tuftPos.offset(TUFT_OFFSET_SEED_X, 0, TUFT_OFFSET_SEED_Z)
         );
-        int packedLight = LevelRenderer.getLightColor(blockView, tuftPos);
+        int packedLight = LightCoordsUtil.getLightCoords(blockView, tuftPos);
 
         emitter.pushTransform(quad -> transformTuftQuad(quad, offset, packedLight));
         try {
@@ -84,14 +84,30 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
         Vec3 offset = SHORT_GRASS_STATE.getOffset(
                 tuftPos.offset(TUFT_OFFSET_SEED_X, 0, TUFT_OFFSET_SEED_Z)
         );
-        int packedLight = LevelRenderer.getLightColor(blockView, tuftPos);
+        int packedLight = LightCoordsUtil.getLightCoords(blockView, tuftPos);
         return new GeometryKey(baseKey, true, offset, packedLight);
+    }
+
+    @Override
+    public int materialFlags() {
+        return super.materialFlags() | this.tuftModel.materialFlags();
+    }
+
+    @Override
+    public int materialFlags(
+            BlockAndTintGetter blockView,
+            BlockPos pos,
+            BlockState state,
+            RandomSource random
+    ) {
+        int flags = super.materialFlags(blockView, pos, state, random);
+        return shouldRenderTuft(blockView, state, pos) ? flags | this.tuftModel.materialFlags() : flags;
     }
 
     private static boolean shouldRenderTuft(BlockAndTintGetter blockView, BlockState state, BlockPos pos) {
         if (!ClientConfig.renderGrassTufts()
                 || !state.is(Blocks.GRASS_BLOCK)
-                || state.getValue(SnowyDirtBlock.SNOWY)) {
+                || state.getValue(BlockStateProperties.SNOWY)) {
             return false;
         }
 

@@ -7,12 +7,12 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.SingleVariant;
-import net.minecraft.client.renderer.block.model.Variant;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowyDirtBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public final class ClientModelEvents {
     private static final Identifier FULL_GRASS_BLOCK_MODEL =
@@ -53,7 +53,7 @@ public final class ClientModelEvents {
             return model;
         }
 
-        if (context.state().getValue(SnowyDirtBlock.SNOWY)) {
+        if (context.state().getValue(BlockStateProperties.SNOWY)) {
             return new ConfigurableGrassBlockModel(
                     bakeModel(context, FULL_SNOWY_GRASS_BLOCK_MODEL),
                     model

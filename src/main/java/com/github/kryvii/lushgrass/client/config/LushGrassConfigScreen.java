@@ -1,6 +1,6 @@
 package com.github.kryvii.lushgrass.client.config;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -39,7 +39,7 @@ public final class LushGrassConfigScreen extends Screen {
 
         Button editButton = Button.builder(EDIT, button -> {
                     if (this.minecraft != null) {
-                        this.minecraft.setScreen(new VisualsConfigScreen(this));
+                        this.minecraft.gui.setScreen(new VisualsConfigScreen(this));
                     }
                 })
                 .bounds(this.rowLeft + rowWidth - EDIT_BUTTON_WIDTH, this.rowTop, EDIT_BUTTON_WIDTH, ROW_HEIGHT)
@@ -54,15 +54,15 @@ public final class LushGrassConfigScreen extends Screen {
     @Override
     public void onClose() {
         if (this.minecraft != null) {
-            this.minecraft.setScreen(this.parent);
+            this.minecraft.gui.setScreen(this.parent);
         }
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFFFF);
-        graphics.drawString(
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.centeredText(this.font, this.title, this.width / 2, 20, 0xFFFFFFFF);
+        graphics.text(
                 this.font,
                 VISUALS,
                 this.rowLeft,
