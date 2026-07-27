@@ -17,8 +17,8 @@ Lush Grass is a lightweight client-side visual mod that makes grass blocks and g
 
 ## Requirements
 
-- Minecraft 1.21.1
-- NeoForge 21.1.152 or newer
+- Minecraft 1.21.11
+- NeoForge 21.11.44 or newer
 
 ## Configuration
 

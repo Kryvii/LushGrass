@@ -6,13 +6,13 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 
 @Pseudo
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.frapi.mesh.QuadViewImpl", remap = false)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.model.QuadViewImpl", remap = false)
 public abstract class SodiumQuadViewMixin implements QuadTintIndexAccess {
-    @Shadow
-    public abstract int colorIndex();
+    @Shadow(remap = false)
+    public abstract int getTintIndex();
 
     @Override
     public int lushGrass$getTintIndex() {
-        return this.colorIndex();
+        return this.getTintIndex();
     }
 }

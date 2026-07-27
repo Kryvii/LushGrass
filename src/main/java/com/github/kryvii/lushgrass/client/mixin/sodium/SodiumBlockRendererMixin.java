@@ -3,10 +3,13 @@ package com.github.kryvii.lushgrass.client.mixin.sodium;
 import com.github.kryvii.lushgrass.LushGrass;
 import com.github.kryvii.lushgrass.client.compat.iris.IrisMaterialBridge;
 import com.github.kryvii.lushgrass.client.compat.sodium.QuadTintIndexAccess;
+import com.github.kryvii.lushgrass.client.compat.sodium.SodiumQuadBridge;
 import com.github.kryvii.lushgrass.client.model.GrassBlockTuftModel;
 import java.util.concurrent.atomic.AtomicBoolean;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,7 +30,13 @@ public abstract class SodiumBlockRendererMixin {
     private static final AtomicBoolean lushGrass$failureLogged = new AtomicBoolean();
 
     @Unique
+    private static final AtomicBoolean lushGrass$quadFailureLogged = new AtomicBoolean();
+
+    @Unique
     private static volatile IrisMaterialBridge lushGrass$materialBridge;
+
+    @Unique
+    private static volatile SodiumQuadBridge lushGrass$quadBridge;
 
     @Unique
     private int lushGrass$shortGrassMaterialId = -1;
@@ -38,6 +47,12 @@ public abstract class SodiumBlockRendererMixin {
     @Unique
     private boolean lushGrass$materialOverridden;
 
+    @Unique
+    private BlockAndTintGetter lushGrass$level;
+
+    @Unique
+    private int lushGrass$tuftPackedLight;
+
     @Inject(method = "prepare", at = @At("HEAD"), require = 0)
     private void lushGrass$prepareMaterials(
             @Coerce Object buffers,
@@ -45,7 +60,12 @@ public abstract class SodiumBlockRendererMixin {
             @Coerce Object collector,
             CallbackInfo callback
     ) {
+        this.lushGrass$level = level instanceof BlockAndTintGetter getter ? getter : null;
         this.lushGrass$shortGrassMaterialId = -1;
+        if (!IrisMaterialBridge.isAvailable()) {
+            return;
+        }
+
         try {
             this.lushGrass$shortGrassMaterialId =
                     lushGrass$getMaterialBridge(this.getClass()).shortGrassMaterialId();
@@ -56,23 +76,35 @@ public abstract class SodiumBlockRendererMixin {
 
     @Inject(method = "renderModel", at = @At("HEAD"), require = 0)
     private void lushGrass$beginModel(
-            BakedModel model,
+            BlockStateModel model,
             BlockState state,
             BlockPos pos,
             BlockPos origin,
             CallbackInfo callback
     ) {
+        this.lushGrass$restoreMaterial();
         this.lushGrass$renderingGrassBlock = state.is(Blocks.GRASS_BLOCK);
-        this.lushGrass$materialOverridden = false;
+        this.lushGrass$tuftPackedLight = this.lushGrass$renderingGrassBlock && this.lushGrass$level != null
+                ? LevelRenderer.getLightColor(this.lushGrass$level, pos.above())
+                : 0;
     }
 
     @Inject(method = "processQuad", at = @At("HEAD"), require = 0)
     private void lushGrass$beginQuad(@Coerce Object quad, CallbackInfo callback) {
-        this.lushGrass$materialOverridden = false;
         if (!this.lushGrass$renderingGrassBlock
-                || this.lushGrass$shortGrassMaterialId < 0
                 || !(quad instanceof QuadTintIndexAccess access)
                 || access.lushGrass$getTintIndex() != GrassBlockTuftModel.TUFT_TINT_INDEX) {
+            return;
+        }
+
+        try {
+            lushGrass$getQuadBridge(quad.getClass()).prepareTuft(quad, this.lushGrass$tuftPackedLight);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            lushGrass$logQuadFailure(exception);
+            return;
+        }
+
+        if (this.lushGrass$shortGrassMaterialId < 0 || this.lushGrass$materialOverridden) {
             return;
         }
 
@@ -87,14 +119,9 @@ public abstract class SodiumBlockRendererMixin {
         }
     }
 
-    @Inject(method = "processQuad", at = @At("TAIL"), require = 0)
-    private void lushGrass$endQuad(@Coerce Object quad, CallbackInfo callback) {
-        this.lushGrass$restoreMaterial();
-    }
-
     @Inject(method = "renderModel", at = @At("TAIL"), require = 0)
     private void lushGrass$endModel(
-            BakedModel model,
+            BlockStateModel model,
             BlockState state,
             BlockPos pos,
             BlockPos origin,
@@ -120,6 +147,19 @@ public abstract class SodiumBlockRendererMixin {
     }
 
     @Unique
+    private static SodiumQuadBridge lushGrass$getQuadBridge(Class<?> quadClass)
+            throws ReflectiveOperationException {
+        SodiumQuadBridge bridge = lushGrass$quadBridge;
+        if (bridge != null && bridge.supports(quadClass)) {
+            return bridge;
+        }
+
+        bridge = SodiumQuadBridge.create(quadClass);
+        lushGrass$quadBridge = bridge;
+        return bridge;
+    }
+
+    @Unique
     private static IrisMaterialBridge lushGrass$getMaterialBridge(Class<?> rendererClass)
             throws ReflectiveOperationException {
         IrisMaterialBridge bridge = lushGrass$materialBridge;
@@ -130,6 +170,16 @@ public abstract class SodiumBlockRendererMixin {
         bridge = IrisMaterialBridge.create(rendererClass);
         lushGrass$materialBridge = bridge;
         return bridge;
+    }
+
+    @Unique
+    private static void lushGrass$logQuadFailure(Throwable exception) {
+        if (lushGrass$quadFailureLogged.compareAndSet(false, true)) {
+            LushGrass.LOGGER.warn(
+                    "Could not apply Lush Grass tuft colors and lighting in Sodium.",
+                    exception
+            );
+        }
     }
 
     @Unique

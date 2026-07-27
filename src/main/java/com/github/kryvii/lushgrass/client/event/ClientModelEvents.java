@@ -3,50 +3,59 @@ package com.github.kryvii.lushgrass.client.event;
 import com.github.kryvii.lushgrass.LushGrass;
 import com.github.kryvii.lushgrass.client.model.ConfigurableGrassBlockModel;
 import com.github.kryvii.lushgrass.client.model.GrassBlockTuftModel;
-import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Map;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowyDirtBlock;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
 public final class ClientModelEvents {
-    private static final ModelResourceLocation FULL_GRASS_BLOCK_MODEL = ModelResourceLocation.standalone(
-            ResourceLocation.fromNamespaceAndPath(LushGrass.MOD_ID, "block/grass_block_full")
-    );
-    private static final ModelResourceLocation FULL_SNOWY_GRASS_BLOCK_MODEL = ModelResourceLocation.standalone(
-            ResourceLocation.fromNamespaceAndPath(LushGrass.MOD_ID, "block/grass_block_snow_full")
-    );
-    private static final ModelResourceLocation GRASS_TUFT_MODEL = ModelResourceLocation.standalone(
-            ResourceLocation.fromNamespaceAndPath(LushGrass.MOD_ID, "block/grass_tuft")
-    );
+    private static final Identifier FULL_GRASS_BLOCK_MODEL =
+            Identifier.fromNamespaceAndPath(LushGrass.MOD_ID, "block/grass_block_full");
+    private static final Identifier FULL_SNOWY_GRASS_BLOCK_MODEL =
+            Identifier.fromNamespaceAndPath(LushGrass.MOD_ID, "block/grass_block_snow_full");
+    private static final Identifier GRASS_TUFT_MODEL =
+            Identifier.fromNamespaceAndPath(LushGrass.MOD_ID, "block/grass_tuft");
+
+    private static final StandaloneModelKey<BlockStateModel> FULL_GRASS_BLOCK_KEY =
+            new StandaloneModelKey<>(FULL_GRASS_BLOCK_MODEL::toString);
+    private static final StandaloneModelKey<BlockStateModel> FULL_SNOWY_GRASS_BLOCK_KEY =
+            new StandaloneModelKey<>(FULL_SNOWY_GRASS_BLOCK_MODEL::toString);
+    private static final StandaloneModelKey<BlockStateModel> GRASS_TUFT_KEY =
+            new StandaloneModelKey<>(GRASS_TUFT_MODEL::toString);
 
     public static void register(IEventBus modEventBus) {
-        modEventBus.addListener(ClientModelEvents::registerAdditionalModels);
+        modEventBus.addListener(ClientModelEvents::registerStandaloneModels);
         modEventBus.addListener(EventPriority.LOWEST, ClientModelEvents::modifyBakedModels);
     }
 
-    private static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
-        event.register(FULL_GRASS_BLOCK_MODEL);
-        event.register(FULL_SNOWY_GRASS_BLOCK_MODEL);
-        event.register(GRASS_TUFT_MODEL);
+    private static void registerStandaloneModels(ModelEvent.RegisterStandalone event) {
+        event.register(FULL_GRASS_BLOCK_KEY, SimpleUnbakedStandaloneModel.blockStateModel(FULL_GRASS_BLOCK_MODEL));
+        event.register(
+                FULL_SNOWY_GRASS_BLOCK_KEY,
+                SimpleUnbakedStandaloneModel.blockStateModel(FULL_SNOWY_GRASS_BLOCK_MODEL)
+        );
+        event.register(GRASS_TUFT_KEY, SimpleUnbakedStandaloneModel.blockStateModel(GRASS_TUFT_MODEL));
     }
 
     private static void modifyBakedModels(ModelEvent.ModifyBakingResult event) {
-        ModelResourceLocation grassBlock = BlockModelShaper.stateToModelLocation(
-                Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, false)
-        );
-        ModelResourceLocation snowyGrassBlock = BlockModelShaper.stateToModelLocation(
-                Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, true)
-        );
-        BakedModel grassModel = event.getModels().get(grassBlock);
-        BakedModel snowyGrassModel = event.getModels().get(snowyGrassBlock);
-        BakedModel grassTuftModel = event.getModels().get(GRASS_TUFT_MODEL);
-        BakedModel fullGrassModel = event.getModels().get(FULL_GRASS_BLOCK_MODEL);
-        BakedModel fullSnowyGrassModel = event.getModels().get(FULL_SNOWY_GRASS_BLOCK_MODEL);
+        BlockState grassState =
+                Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, false);
+        BlockState snowyGrassState =
+                Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, true);
+        Map<BlockState, BlockStateModel> models = event.getBakingResult().blockStateModels();
+        BlockStateModel grassModel = models.get(grassState);
+        BlockStateModel snowyGrassModel = models.get(snowyGrassState);
+        BlockStateModel grassTuftModel = event.getBakingResult().standaloneModels().get(GRASS_TUFT_KEY);
+        BlockStateModel fullGrassModel = event.getBakingResult().standaloneModels().get(FULL_GRASS_BLOCK_KEY);
+        BlockStateModel fullSnowyGrassModel =
+                event.getBakingResult().standaloneModels().get(FULL_SNOWY_GRASS_BLOCK_KEY);
         if (grassModel == null
                 || snowyGrassModel == null
                 || grassTuftModel == null
@@ -63,11 +72,8 @@ public final class ClientModelEvents {
             return;
         }
 
-        event.getModels().put(grassBlock, new GrassBlockTuftModel(fullGrassModel, grassModel, grassTuftModel));
-        event.getModels().put(
-                snowyGrassBlock,
-                new ConfigurableGrassBlockModel(fullSnowyGrassModel, snowyGrassModel)
-        );
+        models.put(grassState, new GrassBlockTuftModel(fullGrassModel, grassModel, grassTuftModel));
+        models.put(snowyGrassState, new ConfigurableGrassBlockModel(fullSnowyGrassModel, snowyGrassModel));
     }
 
     private ClientModelEvents() {

@@ -12,14 +12,17 @@ public final class ClientConfigEvents {
     }
 
     private static void onConfigChanged(ModConfigEvent event) {
-        if (event.getConfig().getType() == ModConfig.Type.CLIENT
+        if (event instanceof ModConfigEvent.Reloading
+                && event.getConfig().getType() == ModConfig.Type.CLIENT
                 && LushGrass.MOD_ID.equals(event.getConfig().getModId())) {
             Minecraft minecraft = Minecraft.getInstance();
-            minecraft.execute(() -> {
-                if (minecraft.levelRenderer != null) {
-                    minecraft.levelRenderer.allChanged();
-                }
-            });
+            if (minecraft != null) {
+                minecraft.execute(() -> {
+                    if (minecraft.levelRenderer != null) {
+                        minecraft.levelRenderer.allChanged();
+                    }
+                });
+            }
         }
     }
 

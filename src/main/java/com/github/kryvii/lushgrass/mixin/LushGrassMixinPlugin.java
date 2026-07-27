@@ -11,15 +11,15 @@ public final class LushGrassMixinPlugin implements IMixinConfigPlugin {
     private static final String SODIUM_BLOCK_RENDERER =
             "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer";
     private static final String SODIUM_QUAD_VIEW =
-            "net.caffeinemc.mods.sodium.client.render.frapi.mesh.QuadViewImpl";
-    private static final String IRIS_MATERIAL_SETTINGS =
-            "net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings";
+            "net.caffeinemc.mods.sodium.client.render.model.QuadViewImpl";
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (!mixinClassName.contains(".sodium.")) {
+            return true;
+        }
         return hasClassResource(SODIUM_BLOCK_RENDERER)
-                && hasClassResource(SODIUM_QUAD_VIEW)
-                && hasClassResource(IRIS_MATERIAL_SETTINGS);
+                && hasClassResource(SODIUM_QUAD_VIEW);
     }
 
     private static boolean hasClassResource(String className) {

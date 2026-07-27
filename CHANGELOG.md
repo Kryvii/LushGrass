@@ -2,4 +2,4 @@
 
 ## 1.0.0
 
-- Improved Iris and Sodium shader compatibility and simplified the NeoForge project structure.
+- Added NeoForge 1.21.11 support.

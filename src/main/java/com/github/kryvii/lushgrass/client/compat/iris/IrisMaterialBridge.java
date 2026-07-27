@@ -6,6 +6,10 @@ import java.util.Map;
 import net.minecraft.world.level.block.Blocks;
 
 public final class IrisMaterialBridge {
+    private static final String SETTINGS_CLASS_NAME =
+            "net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings";
+    private static final boolean AVAILABLE = hasClassResource(SETTINGS_CLASS_NAME);
+
     private final Class<?> rendererClass;
     private final Method targetAccessor;
     private final Object settings;
@@ -15,9 +19,7 @@ public final class IrisMaterialBridge {
     private volatile Method restoreBlock;
 
     public static IrisMaterialBridge create(Class<?> rendererClass) throws ReflectiveOperationException {
-        Class<?> settingsClass = Class.forName(
-                "net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings"
-        );
+        Class<?> settingsClass = Class.forName(SETTINGS_CLASS_NAME);
         Field settingsInstance = settingsClass.getField("INSTANCE");
         Method targetAccessor = null;
         Method overrideBlock;
@@ -38,6 +40,16 @@ public final class IrisMaterialBridge {
                 overrideBlock,
                 restoreBlock
         );
+    }
+
+    public static boolean isAvailable() {
+        return AVAILABLE;
+    }
+
+    private static boolean hasClassResource(String className) {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        return classLoader != null
+                && classLoader.getResource(className.replace('.', '/') + ".class") != null;
     }
 
     private IrisMaterialBridge(
