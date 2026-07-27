@@ -5,8 +5,8 @@
   "package": "com.github.kryvii.lushgrass.client.mixin",
   "plugin": "com.github.kryvii.lushgrass.mixin.LushGrassMixinPlugin",
   "client": [
-    "iris.IrisBlockRendererMixin",
-    "sodium.SodiumQuadViewMixin"
+    "sodium.SodiumQuadViewMixin",
+    "sodium.SodiumBlockRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -4,24 +4,21 @@
 
 # Lush Grass
 
-Lush Grass is a lightweight, vanilla-style client visual mod for Minecraft
-1.21.1 on NeoForge.
+Lush Grass is a lightweight client-side visual mod that makes grass blocks and grassy landscapes look more natural and lush while preserving the vanilla style.
 
-![Lush Grass before and after comparison](docs/images/before-after.png)
+![Lush Grass before and after comparison](docs/images/before-after_1.png)
 
 ## Features
 
-- Improves the appearance of vanilla grass blocks.
-- Adds configurable grass tufts to unobstructed grass blocks.
-- Supports customization through resource packs.
+- Improves the appearance of vanilla grass blocks, making grasslands look lusher.
+- Renders grass tufts on unobstructed grass blocks to add depth to grasslands.
+- Provides client-side configuration with independent controls for grass-block coverage and grass-tuft rendering.
+- Supports popular rendering optimization and shader mods, giving grass tufts the correct shader materials and vegetation movement.
 
 ## Requirements
 
 - Minecraft 1.21.1
-- NeoForge 21.1.152 or newer for Minecraft 1.21.1
-- Java 21
-
-Server installation is not required.
+- NeoForge 21.1.152 or newer
 
 ## Configuration
 
