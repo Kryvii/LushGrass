@@ -27,10 +27,10 @@
     "lush_grass.client.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.15.11",
-    "minecraft": "=1.21.1",
+    "fabricloader": ">=0.18.1",
+    "minecraft": "=1.21.11",
     "java": ">=21",
-    "fabric-api": ">=0.102.1"
+    "fabric-api": ">=0.141.4"
   },
   "suggests": {
     "modmenu": "*",

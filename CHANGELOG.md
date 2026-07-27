@@ -1,5 +1,5 @@
 # Changelog
 
-## [1.0.0] - 2026-07-22
+## [1.0.0] - 2026-07-27
 
-- Added Fabric 1.21.1 support.
+- Added Fabric 1.21.11 support.

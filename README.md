@@ -20,9 +20,9 @@ grassy landscapes look more natural and lush while preserving the vanilla style.
 
 ## Requirements
 
-- Minecraft 1.21.1
-- Fabric Loader 0.15.11 or newer
-- Fabric API 0.102.1+1.21.1 or newer
+- Minecraft 1.21.11
+- Fabric Loader 0.18.1 or newer
+- Fabric API 0.141.4+1.21.11 or newer
 
 ## Configuration
 

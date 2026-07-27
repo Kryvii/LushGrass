@@ -8,11 +8,13 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 public final class LushGrassMixinPlugin implements IMixinConfigPlugin {
     private static final String SODIUM_BLOCK_RENDERER =
-            "me.jellysquid.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer";
+            "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer";
+    private static final String IRIS_MATERIAL_SETTINGS =
+            "net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings";
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return !mixinClassName.contains(".sodium.") || hasClassResource(SODIUM_BLOCK_RENDERER);
+        return hasClassResource(SODIUM_BLOCK_RENDERER) && hasClassResource(IRIS_MATERIAL_SETTINGS);
     }
 
     private static boolean hasClassResource(String className) {

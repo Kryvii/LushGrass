@@ -61,13 +61,13 @@ public final class LushGrassConfigScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFFFF);
         graphics.drawString(
                 this.font,
                 VISUALS,
                 this.rowLeft,
                 this.rowTop + (ROW_HEIGHT - this.font.lineHeight) / 2,
-                0xFFFFFF
+                0xFFFFFFFF
         );
     }
 }

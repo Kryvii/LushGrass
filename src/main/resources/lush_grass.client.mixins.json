@@ -5,8 +5,7 @@
   "package": "com.github.kryvii.lushgrass.client.mixin",
   "plugin": "com.github.kryvii.lushgrass.mixin.LushGrassMixinPlugin",
   "client": [
-    "sodium.SodiumBlockRenderContextMixin",
-    "sodium.SodiumQuadLightDataMixin",
+    "sodium.SodiumQuadViewMixin",
     "sodium.SodiumBlockRendererMixin"
   ],
   "injectors": {

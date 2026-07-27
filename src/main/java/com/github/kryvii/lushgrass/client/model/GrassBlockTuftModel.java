@@ -1,16 +1,11 @@
 package com.github.kryvii.lushgrass.client.model;
 
 import com.github.kryvii.lushgrass.config.ClientConfig;
-import com.google.common.cache.CacheBuilder;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ConcurrentMap;
-import java.util.function.Supplier;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
-import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -20,80 +15,77 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
-    public static final int TUFT_TINT_INDEX = 0x4C47;
+    public static final int TUFT_MATERIAL_TAG = 0x4C47;
 
     private static final int TUFT_OFFSET_SEED_X = 17;
     private static final int TUFT_OFFSET_SEED_Z = 31;
     private static final float TUFT_HEIGHT_SCALE = 0.4375F;
-    private static final int MAX_TUFT_VARIANTS = 8192;
     private static final BlockState SHORT_GRASS_STATE = Blocks.SHORT_GRASS.defaultBlockState();
 
-    private final BakedModel tuftModel;
-    private final List<BakedQuad> tuftTemplateQuads;
-    private final ConcurrentMap<TuftVariantKey, List<BakedQuad>> tuftVariantCache = CacheBuilder.newBuilder()
-            .maximumSize(MAX_TUFT_VARIANTS)
-            .<TuftVariantKey, List<BakedQuad>>build()
-            .asMap();
-    private final ThreadLocal<SodiumRenderContext> sodiumRenderContext = new ThreadLocal<>();
+    private final BlockStateModel tuftModel;
 
-    public GrassBlockTuftModel(BakedModel fullCoverageModel, BakedModel vanillaModel, BakedModel tuftModel) {
+    public GrassBlockTuftModel(
+            BlockStateModel fullCoverageModel,
+            BlockStateModel vanillaModel,
+            BlockStateModel tuftModel
+    ) {
         super(fullCoverageModel, vanillaModel);
         this.tuftModel = tuftModel;
-        this.tuftTemplateQuads = List.copyOf(
-                tuftModel.getQuads(SHORT_GRASS_STATE, null, RandomSource.create(42L))
-        );
     }
 
     @Override
-    public List<BakedQuad> getQuads(
-            @Nullable BlockState state,
-            @Nullable Direction side,
-            RandomSource random
-    ) {
-        List<BakedQuad> baseQuads = super.getQuads(state, side, random);
-        SodiumRenderContext context = this.sodiumRenderContext.get();
-        if (side != null || context == null || !shouldRenderTuft(context.blockView(), context.state(), context.pos())) {
-            return baseQuads;
-        }
-
-        List<BakedQuad> tuftQuads = this.getTuftQuads(context.blockView(), context.pos());
-        if (baseQuads.isEmpty()) {
-            return tuftQuads;
-        }
-        List<BakedQuad> combined = new ArrayList<>(baseQuads.size() + tuftQuads.size());
-        combined.addAll(baseQuads);
-        combined.addAll(tuftQuads);
-        return combined;
-    }
-
-    @Override
-    public void emitBlockQuads(
+    public void emitQuads(
+            QuadEmitter emitter,
             BlockAndTintGetter blockView,
-            BlockState state,
             BlockPos pos,
-            Supplier<RandomSource> randomSupplier,
-            RenderContext context
+            BlockState state,
+            RandomSource random,
+            Predicate<@Nullable Direction> cullTest
     ) {
-        emitModel(this.activeModel(), state, context);
+        this.activeModel().emitQuads(emitter, blockView, pos, state, random, cullTest);
         if (!shouldRenderTuft(blockView, state, pos)) {
             return;
         }
 
         BlockPos tuftPos = pos.above();
-        BlockState aboveState = blockView.getBlockState(tuftPos);
-        BlockPos offsetSeedPos = tuftPos.offset(TUFT_OFFSET_SEED_X, 0, TUFT_OFFSET_SEED_Z);
-        Vec3 offset = SHORT_GRASS_STATE.getOffset(blockView, offsetSeedPos);
-        int packedLight = LevelRenderer.getLightColor(blockView, aboveState, tuftPos);
+        Vec3 offset = SHORT_GRASS_STATE.getOffset(
+                tuftPos.offset(TUFT_OFFSET_SEED_X, 0, TUFT_OFFSET_SEED_Z)
+        );
+        int packedLight = LevelRenderer.getLightColor(blockView, tuftPos);
 
-        context.pushTransform(quad -> transformTuftQuad(quad, offset, packedLight));
+        emitter.pushTransform(quad -> transformTuftQuad(quad, offset, packedLight));
         try {
-            emitModel(this.tuftModel, SHORT_GRASS_STATE, context);
+            random.setSeed(42L);
+            this.tuftModel.emitQuads(emitter, blockView, tuftPos, SHORT_GRASS_STATE, random, cullTest);
         } finally {
-            context.popTransform();
+            emitter.popTransform();
         }
+    }
+
+    @Override
+    public @Nullable Object createGeometryKey(
+            BlockAndTintGetter blockView,
+            BlockPos pos,
+            BlockState state,
+            RandomSource random
+    ) {
+        Object baseKey = super.createGeometryKey(blockView, pos, state, random);
+        if (baseKey == null) {
+            return null;
+        }
+        if (!shouldRenderTuft(blockView, state, pos)) {
+            return new GeometryKey(baseKey, false, Vec3.ZERO, 0);
+        }
+
+        BlockPos tuftPos = pos.above();
+        Vec3 offset = SHORT_GRASS_STATE.getOffset(
+                tuftPos.offset(TUFT_OFFSET_SEED_X, 0, TUFT_OFFSET_SEED_Z)
+        );
+        int packedLight = LevelRenderer.getLightColor(blockView, tuftPos);
+        return new GeometryKey(baseKey, true, offset, packedLight);
     }
 
     private static boolean shouldRenderTuft(BlockAndTintGetter blockView, BlockState state, BlockPos pos) {
@@ -118,63 +110,11 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
             );
             quad.lightmap(vertex, packedLight);
         }
-        quad.colorIndex(TUFT_TINT_INDEX);
+        quad.tintIndex(0);
+        quad.tag(TUFT_MATERIAL_TAG);
         return true;
     }
 
-    public void beginSodiumRender(BlockAndTintGetter blockView, BlockState state, BlockPos pos) {
-        this.sodiumRenderContext.set(new SodiumRenderContext(blockView, state, pos.immutable()));
-    }
-
-    public void endSodiumRender() {
-        this.sodiumRenderContext.remove();
-    }
-
-    private List<BakedQuad> getTuftQuads(BlockAndTintGetter blockView, BlockPos pos) {
-        BlockPos tuftPos = pos.above();
-        BlockState aboveState = blockView.getBlockState(tuftPos);
-        BlockPos offsetSeedPos = tuftPos.offset(TUFT_OFFSET_SEED_X, 0, TUFT_OFFSET_SEED_Z);
-        Vec3 offset = SHORT_GRASS_STATE.getOffset(blockView, offsetSeedPos);
-        int packedLight = LevelRenderer.getLightColor(blockView, aboveState, tuftPos);
-        return this.tuftVariantCache.computeIfAbsent(
-                new TuftVariantKey(offset, packedLight),
-                this::createTuftVariant
-        );
-    }
-
-    private List<BakedQuad> createTuftVariant(TuftVariantKey key) {
-        List<BakedQuad> quads = new ArrayList<>(this.tuftTemplateQuads.size());
-        for (BakedQuad quad : this.tuftTemplateQuads) {
-            int[] vertices = quad.getVertices().clone();
-            int stride = vertices.length / 4;
-            for (int vertex = 0; vertex < 4; vertex++) {
-                int offset = vertex * stride;
-                float x = Float.intBitsToFloat(vertices[offset]);
-                float y = Float.intBitsToFloat(vertices[offset + 1]);
-                float z = Float.intBitsToFloat(vertices[offset + 2]);
-                vertices[offset] = Float.floatToRawIntBits(x + (float) key.offset().x);
-                vertices[offset + 1] = Float.floatToRawIntBits(
-                        y * TUFT_HEIGHT_SCALE + (float) (1.0D + key.offset().y)
-                );
-                vertices[offset + 2] = Float.floatToRawIntBits(z + (float) key.offset().z);
-                if (stride > 6) {
-                    vertices[offset + 6] = key.packedLight();
-                }
-            }
-            quads.add(new BakedQuad(
-                    vertices,
-                    TUFT_TINT_INDEX,
-                    quad.getDirection(),
-                    quad.getSprite(),
-                    quad.isShade()
-            ));
-        }
-        return List.copyOf(quads);
-    }
-
-    private record SodiumRenderContext(BlockAndTintGetter blockView, BlockState state, BlockPos pos) {
-    }
-
-    private record TuftVariantKey(Vec3 offset, int packedLight) {
+    private record GeometryKey(Object baseKey, boolean tuft, Vec3 offset, int packedLight) {
     }
 }
