@@ -18,13 +18,13 @@ config="lush_grass.client.mixins.json"
 [[dependencies.lush_grass]]
 modId="neoforge"
 type="required"
-versionRange="[21.11.44,)"
+versionRange="[26.2.0.25-beta,)"
 ordering="NONE"
 side="CLIENT"
 
 [[dependencies.lush_grass]]
 modId="minecraft"
 type="required"
-versionRange="[1.21.11,1.21.12)"
+versionRange="[26.2,26.3)"
 ordering="NONE"
 side="CLIENT"

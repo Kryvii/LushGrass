@@ -6,10 +6,10 @@ import com.github.kryvii.lushgrass.client.compat.sodium.QuadTintIndexAccess;
 import com.github.kryvii.lushgrass.client.compat.sodium.SodiumQuadBridge;
 import com.github.kryvii.lushgrass.client.model.GrassBlockTuftModel;
 import java.util.concurrent.atomic.AtomicBoolean;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -85,7 +85,7 @@ public abstract class SodiumBlockRendererMixin {
         this.lushGrass$restoreMaterial();
         this.lushGrass$renderingGrassBlock = state.is(Blocks.GRASS_BLOCK);
         this.lushGrass$tuftPackedLight = this.lushGrass$renderingGrassBlock && this.lushGrass$level != null
-                ? LevelRenderer.getLightColor(this.lushGrass$level, pos.above())
+                ? LightCoordsUtil.getLightCoords(this.lushGrass$level, pos.above())
                 : 0;
     }
 

@@ -2,12 +2,13 @@ package com.github.kryvii.lushgrass.client.model;
 
 import com.github.kryvii.lushgrass.config.ClientConfig;
 import java.util.List;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -28,7 +29,7 @@ public class ConfigurableGrassBlockModel implements BlockStateModel {
     }
 
     @Override
-    public void collectParts(RandomSource random, List<BlockModelPart> parts) {
+    public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
         this.activeModel().collectParts(random, parts);
     }
 
@@ -38,7 +39,7 @@ public class ConfigurableGrassBlockModel implements BlockStateModel {
             BlockPos pos,
             BlockState state,
             RandomSource random,
-            List<BlockModelPart> parts
+            List<BlockStateModelPart> parts
     ) {
         this.activeModel().collectParts(level, pos, state, random, parts);
     }
@@ -57,13 +58,25 @@ public class ConfigurableGrassBlockModel implements BlockStateModel {
     }
 
     @Override
-    public TextureAtlasSprite particleIcon() {
-        return this.activeModel().particleIcon();
+    public Material.Baked particleMaterial() {
+        return this.activeModel().particleMaterial();
     }
 
     @Override
-    public TextureAtlasSprite particleIcon(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-        return this.activeModel().particleIcon(level, pos, state);
+    public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        return this.activeModel().particleMaterial(level, pos, state);
+    }
+
+    @Override
+    @BakedQuad.MaterialFlags
+    public int materialFlags() {
+        return this.fullCoverageModel.materialFlags() | this.vanillaModel.materialFlags();
+    }
+
+    @Override
+    @BakedQuad.MaterialFlags
+    public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        return this.activeModel().materialFlags(level, pos, state);
     }
 
     private record GeometryKey(boolean fullCoverage, Object modelKey) {

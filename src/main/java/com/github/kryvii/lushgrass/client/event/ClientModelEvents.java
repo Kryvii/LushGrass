@@ -4,11 +4,11 @@ import com.github.kryvii.lushgrass.LushGrass;
 import com.github.kryvii.lushgrass.client.model.ConfigurableGrassBlockModel;
 import com.github.kryvii.lushgrass.client.model.GrassBlockTuftModel;
 import java.util.Map;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -46,9 +46,9 @@ public final class ClientModelEvents {
 
     private static void modifyBakedModels(ModelEvent.ModifyBakingResult event) {
         BlockState grassState =
-                Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, false);
+                Blocks.GRASS_BLOCK.defaultBlockState().setValue(BlockStateProperties.SNOWY, false);
         BlockState snowyGrassState =
-                Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyDirtBlock.SNOWY, true);
+                Blocks.GRASS_BLOCK.defaultBlockState().setValue(BlockStateProperties.SNOWY, true);
         Map<BlockState, BlockStateModel> models = event.getBakingResult().blockStateModels();
         BlockStateModel grassModel = models.get(grassState);
         BlockStateModel snowyGrassModel = models.get(snowyGrassState);

@@ -6,20 +6,19 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.TriState;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.quad.QuadTransforms;
 import org.joml.Vector3f;
@@ -51,7 +50,7 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
             BlockPos pos,
             BlockState state,
             RandomSource random,
-            List<BlockModelPart> parts
+            List<BlockStateModelPart> parts
     ) {
         this.activeModel().collectParts(level, pos, state, random, parts);
         if (!shouldRenderTuft(level, state, pos)) {
@@ -62,7 +61,7 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
         Vec3 offset = SHORT_GRASS_STATE.getOffset(
                 tuftPos.offset(TUFT_OFFSET_SEED_X, 0, TUFT_OFFSET_SEED_Z)
         );
-        List<BlockModelPart> tuftParts = new ArrayList<>();
+        List<BlockStateModelPart> tuftParts = new ArrayList<>();
         this.tuftModel.collectParts(
                 level,
                 tuftPos,
@@ -70,7 +69,7 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
                 RandomSource.create(42L),
                 tuftParts
         );
-        for (BlockModelPart part : tuftParts) {
+        for (BlockStateModelPart part : tuftParts) {
             parts.add(new TuftBlockModelPart(part, offset));
         }
     }
@@ -100,7 +99,7 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
     private static boolean shouldRenderTuft(BlockAndTintGetter level, BlockState state, BlockPos pos) {
         if (!ClientConfig.RENDER_GRASS_TUFTS.getAsBoolean()
                 || !state.is(Blocks.GRASS_BLOCK)
-                || state.getValue(SnowyDirtBlock.SNOWY)) {
+                || state.getValue(BlockStateProperties.SNOWY)) {
             return false;
         }
 
@@ -111,6 +110,7 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
 
     private static BakedQuad transformTuftQuad(BakedQuad quad, Transformation transformation) {
         BakedQuad transformed = QuadTransforms.applyTransformation(quad, transformation);
+        BakedQuad.MaterialInfo material = transformed.materialInfo();
         return new BakedQuad(
                 transformed.position0(),
                 transformed.position1(),
@@ -120,26 +120,48 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
                 transformed.packedUV1(),
                 transformed.packedUV2(),
                 transformed.packedUV3(),
-                TUFT_TINT_INDEX,
                 transformed.direction(),
-                transformed.sprite(),
-                transformed.shade(),
-                transformed.lightEmission(),
+                new BakedQuad.MaterialInfo(
+                        material.sprite(),
+                        material.layer(),
+                        material.itemRenderType(),
+                        TUFT_TINT_INDEX,
+                        material.shade(),
+                        material.lightEmission(),
+                        false
+                ),
                 transformed.bakedNormals(),
-                transformed.bakedColors(),
-                false
+                transformed.bakedColors()
         );
+    }
+
+    @Override
+    @BakedQuad.MaterialFlags
+    public int materialFlags() {
+        return super.materialFlags() | this.tuftModel.materialFlags();
+    }
+
+    @Override
+    @BakedQuad.MaterialFlags
+    public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        int flags = super.materialFlags(level, pos, state);
+        if (!shouldRenderTuft(level, state, pos)) {
+            return flags;
+        }
+        BlockPos tuftPos = pos.above();
+        return flags | this.tuftModel.materialFlags(level, tuftPos, SHORT_GRASS_STATE);
     }
 
     private record GeometryKey(Object baseKey, boolean tuft, Vec3 offset) {
     }
 
-    private static final class TuftBlockModelPart implements BlockModelPart {
+    private static final class TuftBlockModelPart implements BlockStateModelPart {
         private final Map<Direction, List<BakedQuad>> culledQuads = new EnumMap<>(Direction.class);
         private final List<BakedQuad> unculledQuads;
-        private final TextureAtlasSprite particleIcon;
+        private final Material.Baked particleMaterial;
+        private final int materialFlags;
 
-        private TuftBlockModelPart(BlockModelPart original, Vec3 offset) {
+        private TuftBlockModelPart(BlockStateModelPart original, Vec3 offset) {
             Transformation transformation = new Transformation(
                     new Vector3f((float) offset.x, (float) (1.0D + offset.y), (float) offset.z),
                     null,
@@ -153,7 +175,8 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
                 );
             }
             this.unculledQuads = transformQuads(original.getQuads(null), transformation);
-            this.particleIcon = original.particleIcon();
+            this.particleMaterial = original.particleMaterial();
+            this.materialFlags = original.materialFlags();
         }
 
         @Override
@@ -172,13 +195,14 @@ public final class GrassBlockTuftModel extends ConfigurableGrassBlockModel {
         }
 
         @Override
-        public TextureAtlasSprite particleIcon() {
-            return this.particleIcon;
+        public Material.Baked particleMaterial() {
+            return this.particleMaterial;
         }
 
         @Override
-        public ChunkSectionLayer getRenderType(BlockState state) {
-            return ChunkSectionLayer.CUTOUT;
+        @BakedQuad.MaterialFlags
+        public int materialFlags() {
+            return this.materialFlags;
         }
 
         private static List<BakedQuad> transformQuads(

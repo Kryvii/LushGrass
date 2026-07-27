@@ -13,7 +13,7 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = project.neo_version
@@ -21,12 +21,13 @@ neoForge {
     runs {
         client {
             client()
-            gameDirectory = project.file('run/neoforge-1.21.11')
+            gameDirectory = project.file('run/neoforge-26.2')
+            systemProperty 'neoforge.disableGlValidation', 'true'
         }
 
         server {
             server()
-            gameDirectory = project.file('run/neoforge-1.21.11-server')
+            gameDirectory = project.file('run/neoforge-26.2-server')
         }
 
         configureEach {
@@ -89,7 +90,7 @@ tasks.withType(Jar).configureEach {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = 25
 }
 
 tasks.withType(org.gradle.api.tasks.bundling.AbstractArchiveTask).configureEach {

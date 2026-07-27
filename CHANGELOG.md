@@ -2,4 +2,4 @@
 
 ## 1.0.0
 
-- Added NeoForge 1.21.11 support.
+- Added NeoForge 26.2 support.

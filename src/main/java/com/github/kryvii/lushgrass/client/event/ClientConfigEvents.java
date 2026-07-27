@@ -16,13 +16,16 @@ public final class ClientConfigEvents {
                 && event.getConfig().getType() == ModConfig.Type.CLIENT
                 && LushGrass.MOD_ID.equals(event.getConfig().getModId())) {
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft != null) {
-                minecraft.execute(() -> {
-                    if (minecraft.levelRenderer != null) {
-                        minecraft.levelRenderer.allChanged();
-                    }
-                });
-            }
+            minecraft.execute(() -> {
+                if (minecraft.level != null) {
+                    minecraft.levelRenderer.invalidateCompiledGeometry(
+                            minecraft.level,
+                            minecraft.options,
+                            minecraft.gameRenderer.mainCamera(),
+                            minecraft.getBlockColors()
+                    );
+                }
+            });
         }
     }
 
